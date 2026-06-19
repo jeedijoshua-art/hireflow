@@ -1,0 +1,1 @@
+export default function ResumeIntelligenceDashboard() { return <div>Resume Intelligence Dashboard</div>; }

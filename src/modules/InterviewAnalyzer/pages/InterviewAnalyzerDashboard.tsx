@@ -1,0 +1,1 @@
+export default function InterviewAnalyzerDashboard() { return <div>Interview Analyzer Dashboard</div>; }

@@ -1,0 +1,1 @@
+export function SectionContainer({ children }: { children: React.ReactNode }) { return <section className="container mx-auto px-4 md:px-8 py-24">{children}</section>; }
