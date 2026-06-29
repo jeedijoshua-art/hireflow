@@ -450,21 +450,13 @@ export function ProductsPage() {
                 Launch Analyzer
               </Button>
               <Button
-                size="lg"
+                href="/"
                 variant="outline"
-                showArrow={false}
-                className="w-full sm:w-auto justify-center border-background/25 text-background hover:bg-background/10"
-              >
-                Launch Resume Intelligence
-              </Button>
-              <Button
-                href="#demo"
                 size="lg"
-                variant="ghost"
                 showArrow={false}
-                className="w-full sm:w-auto justify-center text-background hover:bg-background/10"
+                className="w-full sm:w-auto min-w-[180px] border-background/25 text-background hover:bg-background hover:text-foreground"
               >
-                Book Demo
+                Explore Platform
               </Button>
             </div>
           </motion.div>

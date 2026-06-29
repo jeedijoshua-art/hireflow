@@ -73,16 +73,17 @@ export function ProductSelection() {
           className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto"
         >
           {products.map((product, idx) => (
-            <motion.div
+              <motion.div
               key={idx}
               variants={cardVariants}
-              whileHover={{ y: -6, boxShadow: "0 24px 48px -12px rgba(0,0,0,0.12)" }}
-              className="flex flex-col bg-background rounded-2xl border border-border shadow-sm overflow-hidden group transition-shadow duration-300"
+              whileHover={{ y: -8, scale: 1.02, boxShadow: "0 30px 60px -15px rgba(13,148,136,0.15)" }}
+              transition={{ type: "spring", stiffness: 300, damping: 25 }}
+              className="flex flex-col bg-card rounded-2xl border border-border shadow-sm overflow-hidden group transition-colors duration-300 hover:border-teal-500/30"
             >
               {/* Card body */}
               <div className="p-8 md:p-10 flex-1 relative overflow-hidden">
                 {/* Glow */}
-                <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 bg-primary/5 rounded-full blur-2xl group-hover:bg-primary/10 transition-colors duration-500" />
+                <div className="pointer-events-none absolute -top-12 -right-12 w-48 h-48 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/15 transition-all duration-700 ease-out" />
 
                 {/* Top row: icon + badge */}
                 <div className="flex items-start justify-between mb-6 relative z-10">

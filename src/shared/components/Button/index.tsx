@@ -2,17 +2,19 @@ import { motion } from "framer-motion"
 import { ArrowRight } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link } from "react-router-dom"
+import { useRef, useState } from "react"
 
 interface ButtonProps {
   children: ReactNode
   href?: string
   to?: string
   onClick?: () => void
-  variant?: "primary" | "secondary" | "outline" | "ghost"
+  variant?: "primary" | "secondary" | "outline" | "ghost" | "premium"
   size?: "sm" | "md" | "lg"
   className?: string
   showArrow?: boolean
   disabled?: boolean
+  type?: "button" | "submit" | "reset"
 }
 
 export function Button({
@@ -25,57 +27,71 @@ export function Button({
   className = "",
   showArrow = true,
   disabled = false,
+  type = "button",
 }: ButtonProps) {
+  const ref = useRef<HTMLButtonElement | HTMLAnchorElement | any>(null)
+  const [position, setPosition] = useState({ x: 0, y: 0 })
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!ref.current || disabled) return
+    const { clientX, clientY } = e
+    const { height, width, left, top } = ref.current.getBoundingClientRect()
+    const middleX = clientX - (left + width / 2)
+    const middleY = clientY - (top + height / 2)
+    setPosition({ x: middleX * 0.15, y: middleY * 0.15 })
+  }
+
+  const handleMouseLeave = () => {
+    setPosition({ x: 0, y: 0 })
+  }
+
   const sizeClasses = {
     sm: "h-10 px-5 text-sm",
     md: "h-14 px-8 text-sm",
-    lg: "h-16 px-10 text-base",
+    lg: "h-14 px-10 text-base", 
   }
 
   const baseClasses = [
     "relative inline-flex items-center justify-center rounded-full font-semibold tracking-tight",
-    "transition-all duration-200 ease-out",
-    "focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2",
-    "overflow-hidden group cursor-pointer select-none",
-    "disabled:opacity-50 disabled:pointer-events-none",
+    "transition-all duration-300 ease-out",
+    "focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+    "overflow-hidden group select-none",
+    disabled ? "opacity-50 pointer-events-none" : "cursor-pointer",
     sizeClasses[size],
   ].join(" ")
 
   const variantClasses = {
     primary: [
-      "bg-foreground text-background",
-      "shadow-[0_1px_3px_rgba(0,0,0,0.12),0_4px_12px_rgba(0,0,0,0.08)]",
-      "hover:shadow-[0_4px_20px_rgba(0,0,0,0.18),0_8px_32px_rgba(0,0,0,0.12)]",
+      "bg-teal-600 text-white",
+      "shadow-[0_4px_14px_0_rgba(13,148,136,0.39)]",
+      "hover:shadow-[0_6px_20px_rgba(13,148,136,0.5)] hover:bg-teal-500",
+    ].join(" "),
+    premium: [
+      "bg-teal-600 text-white",
+      "shadow-[0_4px_14px_0_rgba(13,148,136,0.39)]",
+      "hover:shadow-[0_6px_20px_rgba(13,148,136,0.5)] hover:bg-teal-500",
     ].join(" "),
     secondary: [
-      "bg-muted text-foreground border border-border",
-      "hover:bg-muted/80",
+      "bg-zinc-800/40 backdrop-blur-md text-foreground border border-zinc-700",
+      "hover:border-cyan-500/50 hover:bg-zinc-800/60 hover:shadow-[0_0_15px_rgba(6,182,212,0.15)] transition-all duration-300",
     ].join(" "),
     outline: [
-      "bg-transparent text-foreground border border-border",
-      "hover:bg-muted/60",
+      "bg-zinc-800/40 backdrop-blur-md text-foreground border border-zinc-700",
+      "hover:border-cyan-500/50 hover:bg-zinc-800/60 hover:shadow-[0_0_15px_rgba(6,182,212,0.15)] transition-all duration-300",
     ].join(" "),
     ghost: [
       "bg-transparent text-foreground",
-      "hover:bg-muted/60",
+      "hover:bg-zinc-800/50",
     ].join(" "),
   }
 
-  const shimmer = variant === "primary" ? (
-    <span
-      aria-hidden
-      className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out bg-gradient-to-r from-transparent via-white/15 to-transparent"
-    />
-  ) : null
-
   const inner = (
     <>
-      {shimmer}
       <span className="relative z-10 flex items-center gap-2 whitespace-nowrap">
         {children}
         {showArrow && (
           <ArrowRight
-            className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1"
+            className="w-4 h-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1"
             aria-hidden
           />
         )}
@@ -84,9 +100,12 @@ export function Button({
   )
 
   const motionProps = {
-    whileHover: { y: disabled ? 0 : -2, scale: disabled ? 1 : 1.01 },
-    whileTap: { scale: disabled ? 1 : 0.98 },
+    animate: { x: position.x, y: position.y },
+    whileHover: { scale: disabled ? 1 : 1.03, y: disabled ? 0 : -2 },
+    whileTap: { scale: disabled ? 1 : 0.98, y: 0 },
     transition: { type: "spring" as const, stiffness: 400, damping: 25 },
+    onMouseMove: handleMouseMove,
+    onMouseLeave: handleMouseLeave,
   }
 
   const combinedClass = `${baseClasses} ${variantClasses[variant]} ${className}`
@@ -94,7 +113,7 @@ export function Button({
   if (to) {
     const MotionLink = motion.create(Link)
     return (
-      <MotionLink to={to} className={combinedClass} onClick={onClick} {...motionProps}>
+      <MotionLink to={to} className={combinedClass} onClick={onClick} ref={ref} {...motionProps}>
         {inner}
       </MotionLink>
     )
@@ -102,7 +121,7 @@ export function Button({
 
   if (href) {
     return (
-      <motion.a href={href} className={combinedClass} onClick={onClick} {...motionProps}>
+      <motion.a href={href} className={combinedClass} onClick={onClick} ref={ref} {...motionProps}>
         {inner}
       </motion.a>
     )
@@ -110,9 +129,11 @@ export function Button({
 
   return (
     <motion.button
+      type={type}
       className={combinedClass}
       onClick={onClick}
       disabled={disabled}
+      ref={ref}
       {...motionProps}
     >
       {inner}

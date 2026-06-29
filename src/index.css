@@ -27,58 +27,82 @@
 /* ─── Light theme ───────────────────────────────────────── */
 @layer base {
   :root {
-    --background:           0 0% 100%;
-    --foreground:           0 0% 4%;
+    /* zinc-50 */
+    --background:           240 5% 98%;
+    /* zinc-900 */
+    --foreground:           240 6% 10%;
 
+    /* white */
     --card:                 0 0% 100%;
-    --card-foreground:      0 0% 4%;
+    /* zinc-900 */
+    --card-foreground:      240 6% 10%;
 
     --popover:              0 0% 100%;
-    --popover-foreground:   0 0% 4%;
+    --popover-foreground:   240 6% 10%;
 
-    --primary:              0 0% 9%;
-    --primary-foreground:   0 0% 98%;
+    /* teal-600 */
+    --primary:              175 84% 32%;
+    --primary-foreground:   0 0% 100%;
 
-    --secondary:            0 0% 96%;
-    --secondary-foreground: 0 0% 9%;
+    /* cyan-500 */
+    --secondary:            188 94% 43%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted:                0 0% 96%;
-    --muted-foreground:     0 0% 44%;
+    /* zinc-100 */
+    --muted:                240 5% 96%;
+    /* zinc-600 */
+    --muted-foreground:     240 5% 34%;
 
-    --accent:               0 0% 96%;
-    --accent-foreground:    0 0% 9%;
+    /* violet-500 */
+    --accent:               258 90% 66%;
+    --accent-foreground:    0 0% 100%;
 
-    --border:               0 0% 90%;
-    --input:                0 0% 90%;
-    --ring:                 0 0% 4%;
+    /* zinc-200 */
+    --border:               240 6% 90%;
+    --input:                240 6% 90%;
+    /* teal-600 */
+    --ring:                 175 84% 32%;
   }
 
-  /* ─── Dark theme ──────────────────────────────────────── */
+  /* ─── Dark theme (Primary Intelligence Tech Theme) ──────── */
   .dark {
-    --background:           0 0% 5%;
-    --foreground:           0 0% 98%;
+    /* zinc-950 */
+    --background:           240 10% 4%;
+    /* zinc-100 */
+    --foreground:           240 5% 96%;
 
-    --card:                 0 0% 5%;
-    --card-foreground:      0 0% 98%;
+    /* zinc-900 */
+    --card:                 240 6% 10%;
+    /* zinc-100 */
+    --card-foreground:      240 5% 96%;
 
-    --popover:              0 0% 5%;
-    --popover-foreground:   0 0% 98%;
+    /* zinc-900 */
+    --popover:              240 6% 10%;
+    /* zinc-100 */
+    --popover-foreground:   240 5% 96%;
 
-    --primary:              0 0% 98%;
-    --primary-foreground:   0 0% 9%;
+    /* teal-600 */
+    --primary:              175 84% 32%;
+    --primary-foreground:   0 0% 100%;
 
-    --secondary:            0 0% 15%;
-    --secondary-foreground: 0 0% 98%;
+    /* cyan-500 */
+    --secondary:            188 94% 43%;
+    --secondary-foreground: 0 0% 100%;
 
-    --muted:                0 0% 15%;
-    --muted-foreground:     0 0% 62%;
+    /* zinc-800 */
+    --muted:                240 4% 16%;
+    /* zinc-400 */
+    --muted-foreground:     240 5% 65%;
 
-    --accent:               0 0% 15%;
-    --accent-foreground:    0 0% 98%;
+    /* violet-500 */
+    --accent:               258 90% 66%;
+    --accent-foreground:    0 0% 100%;
 
-    --border:               0 0% 16%;
-    --input:                0 0% 16%;
-    --ring:                 0 0% 84%;
+    /* zinc-800 */
+    --border:               240 4% 16%;
+    --input:                240 4% 16%;
+    /* teal-600 */
+    --ring:                 175 84% 32%;
   }
 }
 
@@ -134,4 +158,10 @@
   /* Hiding scrollbar on overflow tables */
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  @keyframes shimmer {
+    100% {
+      transform: translateX(100%);
+    }
+  }
 }

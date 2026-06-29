@@ -76,7 +76,7 @@ export function Insights() {
             className="relative"
           >
             {/* Glow */}
-            <div className="pointer-events-none absolute inset-0 -m-8 rounded-3xl bg-primary/5 blur-2xl opacity-60" />
+            <div className="pointer-events-none absolute inset-0 -m-8 rounded-3xl bg-violet-500/10 blur-2xl opacity-60" />
 
             <div className="relative bg-background border border-border rounded-2xl shadow-xl p-6 space-y-4">
               {/* Score card */}
@@ -107,7 +107,7 @@ export function Insights() {
                     whileInView={{ width: "86%" }}
                     viewport={{ once: true }}
                     transition={{ duration: 1.2, delay: 0.4 }}
-                    className="h-full rounded-full bg-gradient-to-r from-primary/70 to-primary"
+                    className="h-full rounded-full bg-gradient-to-r from-violet-500/70 to-violet-500"
                   />
                 </div>
               </div>

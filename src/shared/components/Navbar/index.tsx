@@ -1,150 +1,192 @@
-import { Moon, Sun, Menu, X } from "lucide-react"
-import { useTheme } from "../../../app/providers/theme-provider"
-import { Link, useLocation } from "react-router-dom"
-import { Button } from "../Button"
+import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { useState } from "react"
+import { Menu, X } from "lucide-react"
+import { Button } from "../Button"
+import { Link, useLocation } from "react-router-dom"
 
-const navLinks = [
-  { label: "Products", to: "/products" },
-  { label: "How It Works", to: "/#how-it-works" },
-  { label: "Insights", to: "/#insights" },
-  { label: "Security", to: "/#security" },
+const navItems = [
+  { name: "Products", href: "/products", isRoute: true },
+  { name: "How It Works", href: "#how-it-works", isRoute: false },
+  { name: "Insights", href: "#insights", isRoute: false },
+  { name: "Security", href: "#security", isRoute: false },
 ]
 
 export function Navbar() {
-  const { theme, setTheme } = useTheme()
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState("")
   const location = useLocation()
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const isHomePage = location.pathname === "/"
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 10)
+
+      if (isHomePage) {
+        // Scroll spy for active section
+        const sections = navItems.filter(item => !item.isRoute).map(item => item.href.substring(1))
+        let current = ""
+        
+        for (const section of sections) {
+          const element = document.getElementById(section)
+          if (element) {
+            const rect = element.getBoundingClientRect()
+            if (rect.top <= 100 && rect.bottom >= 100) {
+              current = `#${section}`
+              break
+            }
+          }
+        }
+        setActiveSection(current)
+      } else {
+        if (location.pathname === "/products") setActiveSection("/products")
+      }
+    }
+    
+    window.addEventListener("scroll", handleScroll)
+    handleScroll() // initial check
+    return () => window.removeEventListener("scroll", handleScroll)
+  }, [isHomePage, location.pathname])
+
+  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href.startsWith("#") && isHomePage) {
+      e.preventDefault()
+      const element = document.querySelector(href)
+      if (element) {
+        const top = element.getBoundingClientRect().top + window.scrollY - 80 // offset for sticky nav
+        window.scrollTo({ top, behavior: "smooth" })
+      }
+      setIsMobileMenuOpen(false)
+    }
+  }
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-md">
-      <div className="container mx-auto px-4 md:px-8 flex h-[72px] items-center justify-between gap-4">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-2.5 font-bold text-lg tracking-tight shrink-0">
-          <motion.div
-            whileHover={{ rotate: 90 }}
-            transition={{ duration: 0.3 }}
-            className="w-8 h-8 bg-foreground text-background rounded-md flex items-center justify-center"
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M4 4v16"/><path d="M20 4v16"/><path d="M4 12h16"/>
-            </svg>
-          </motion.div>
-          HireFlow
-        </Link>
+    <>
+      <header
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+          isScrolled 
+            ? "bg-background/70 backdrop-blur-xl border-b border-border shadow-sm py-3" 
+            : "bg-transparent py-5"
+        }`}
+      >
+        <div className="container mx-auto px-4 md:px-8 max-w-7xl flex items-center justify-between">
+          
+          {/* Logo */}
+          <Link to="/" className="flex items-center gap-2 z-50 relative group">
+            <div className="w-8 h-8 bg-foreground rounded-lg flex items-center justify-center shrink-0 shadow-sm transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3">
+              <span className="text-background font-bold text-lg leading-none mt-[-2px]">H</span>
+            </div>
+            <span className="font-bold text-lg tracking-tight">HireFlow</span>
+          </Link>
 
-        {/* Desktop Nav Links */}
-        <div className="hidden md:flex items-center gap-1 flex-1 justify-center">
-          {navLinks.map((link) => {
-            const isActive = location.pathname === link.to || (link.to.startsWith("/#") && location.pathname === "/")
-            return (
-              <Link
-                key={link.to}
-                to={link.to}
-                className={[
-                  "px-4 py-2 rounded-full text-sm font-medium transition-colors",
-                  isActive
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/60",
-                ].join(" ")}
-              >
-                {link.label}
-              </Link>
-            )
-          })}
-        </div>
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-1 bg-muted/50 p-1.5 rounded-full border border-border/50 backdrop-blur-md">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.href
+              return (
+                <div key={item.name} className="relative">
+                  {isActive && (
+                    <motion.div
+                      layoutId="nav-pill"
+                      className="absolute inset-0 bg-background shadow-sm rounded-full pointer-events-none"
+                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    />
+                  )}
+                  {item.isRoute ? (
+                    <Link
+                      to={item.href}
+                      className={`relative px-5 py-2 text-sm font-medium rounded-full transition-colors z-10 ${
+                        isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {item.name}
+                    </Link>
+                  ) : (
+                    <a
+                      href={isHomePage ? item.href : `/${item.href}`}
+                      onClick={(e) => scrollToSection(e, item.href)}
+                      className={`relative px-5 py-2 text-sm font-medium rounded-full transition-colors z-10 ${
+                        isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {item.name}
+                    </a>
+                  )}
+                </div>
+              )
+            })}
+          </nav>
 
-        {/* Right Controls */}
-        <div className="flex items-center gap-3 shrink-0">
-          {/* Theme Toggle */}
-          <button
-            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-            className="relative w-[52px] h-[30px] rounded-full bg-muted border border-border flex items-center px-1 transition-colors hover:bg-muted/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
-            aria-label="Toggle theme"
-          >
-            <motion.div
-              layout
-              className="w-[22px] h-[22px] bg-background rounded-full shadow-sm flex items-center justify-center text-foreground"
-              initial={false}
-              animate={{ x: theme === "dark" ? 22 : 0 }}
-              transition={{ type: "spring", stiffness: 500, damping: 30 }}
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                {theme === "dark" ? (
-                  <motion.div
-                    key="moon"
-                    initial={{ opacity: 0, rotate: -90 }}
-                    animate={{ opacity: 1, rotate: 0 }}
-                    exit={{ opacity: 0, rotate: 90 }}
-                    transition={{ duration: 0.15 }}
-                  >
-                    <Moon className="w-3 h-3" />
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="sun"
-                    initial={{ opacity: 0, rotate: 90 }}
-                    animate={{ opacity: 1, rotate: 0 }}
-                    exit={{ opacity: 0, rotate: -90 }}
-                    transition={{ duration: 0.15 }}
-                  >
-                    <Sun className="w-3 h-3" />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
-          </button>
-
-          {/* Book Demo CTA – Desktop */}
-          <div className="hidden md:block">
-            <Button href="#demo" size="sm" showArrow={false} className="font-semibold">
-              Book Demo
+          {/* Desktop Actions */}
+          <div className="hidden md:flex items-center gap-3">
+            <Link to="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors px-3 py-2">
+              Log in
+            </Link>
+            <Button to="/products" size="sm" variant="premium" className="font-semibold px-5">
+              Launch Products
             </Button>
           </div>
 
           {/* Mobile Menu Toggle */}
           <button
-            className="md:hidden p-2 rounded-md hover:bg-muted transition-colors"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle mobile menu"
+            className="md:hidden relative z-50 p-2 -mr-2 text-foreground"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label="Toggle menu"
           >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Mobile Menu */}
+      {/* Mobile Menu Overlay */}
       <AnimatePresence>
-        {mobileOpen && (
+        {isMobileMenuOpen && (
           <motion.div
-            key="mobile-menu"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.2 }}
-            className="md:hidden overflow-hidden border-t border-border bg-background"
+            className="fixed inset-0 z-40 bg-background/95 backdrop-blur-xl md:hidden flex flex-col pt-24 px-6 pb-6 overflow-y-auto"
           >
-            <div className="container mx-auto px-4 py-4 flex flex-col gap-1">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  onClick={() => setMobileOpen(false)}
-                  className="px-4 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors"
-                >
-                  {link.label}
-                </Link>
+            <div className="flex flex-col gap-4 mb-8">
+              {navItems.map((item) => (
+                item.isRoute ? (
+                   <Link
+                    key={item.name}
+                    to={item.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="text-2xl font-bold tracking-tight py-2 border-b border-border/50 text-foreground"
+                  >
+                    {item.name}
+                  </Link>
+                ) : (
+                  <a
+                    key={item.name}
+                    href={isHomePage ? item.href : `/${item.href}`}
+                    onClick={(e) => scrollToSection(e, item.href)}
+                    className="text-2xl font-bold tracking-tight py-2 border-b border-border/50 text-foreground"
+                  >
+                    {item.name}
+                  </a>
+                )
               ))}
-              <div className="pt-3 pb-1">
-                <Button href="#demo" size="sm" className="w-full justify-center" showArrow={false}>
-                  Book Demo
-                </Button>
-              </div>
+            </div>
+            
+            <div className="mt-auto flex flex-col gap-3">
+               <Link 
+                to="/login"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-full py-4 text-center text-lg font-medium border border-border rounded-xl text-foreground hover:bg-muted transition-colors"
+               >
+                Log in
+               </Link>
+               <Button to="/products" size="lg" variant="premium" className="w-full justify-center text-lg">
+                Launch Products
+               </Button>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+    </>
   )
 }
